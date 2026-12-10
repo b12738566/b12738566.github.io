@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authorization Callback - TikTok Auto Publisher</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+         max-width: 760px; margin: 60px auto; padding: 0 20px; color: #161823; line-height: 1.6; }
+  h1 { font-size: 24px; }
+  .box { background: #f5f5f7; border-radius: 10px; padding: 16px; margin: 16px 0; }
+  code, textarea { font-family: ui-monospace, Consolas, monospace; font-size: 13px; width: 100%; }
+  textarea { height: 90px; border: 1px solid #ddd; border-radius: 8px; padding: 10px; box-sizing: border-box; }
+  button { background: #fe2c55; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px;
+           font-size: 14px; cursor: pointer; }
+  .muted { color: #8a8b91; font-size: 13px; }
+  .err { color: #d00; }
+</style>
+</head>
+<body>
+  <h1>Authorization result</h1>
+  <p class="muted">This page only displays the parameters TikTok returned in the URL. Nothing is sent to a server.</p>
+  <div class="box" id="out">Reading parameters…</div>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var code = p.get("code");
+      var state = p.get("state");
+      var error = p.get("error");
+      var errorDesc = p.get("error_description");
+      var out = document.getElementById("out");
+
+      if (error) {
+        out.innerHTML = '<p class="err"><strong>Authorization failed:</strong> ' +
+          escapeHtml(error) + '</p><p>' + escapeHtml(errorDesc || '') + '</p>';
+        return;
+      }
+      if (!code) {
+        out.innerHTML = '<p class="err">No authorization code in this URL.</p>';
+        return;
+      }
+      out.innerHTML =
+        '<p>复制下面这段 <code>code</code> 交给本地程序完成换 token（有效期很短，尽快用）：</p>' +
+        '<textarea id="code" readonly></textarea>' +
+        '<p><button id="copy">复制 code</button> &nbsp; <span id="ok" class="muted"></span></p>' +
+        (state ? '<p class="muted">state: <code>' + escapeHtml(state) + '</code></p>' : '');
+      document.getElementById("code").value = code;
+      document.getElementById("copy").onclick = function () {
+        var t = document.getElementById("code");
+        t.select();
+        document.execCommand("copy");
+        document.getElementById("ok").textContent = "已复制";
+      };
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
